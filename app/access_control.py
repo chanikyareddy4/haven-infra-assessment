@@ -26,4 +26,17 @@ def can_access_screening_report(
     Return True if actor may view report, False otherwise. Fail closed — if anything needed to
     make this determination is missing (tenant not found, property not found), return False.
     """
-    raise NotImplementedError("Implement this.")
+    if actor is None or report is None or not actor.landlord_account_id:
+        return False
+
+    tenant_by_id = {t.id: t for t in tenants}
+    tenant = tenant_by_id.get(report.tenant_id)
+    if tenant is None or not tenant.property_id:
+        return False
+
+    property_by_id = {p.id: p for p in properties}
+    prop = property_by_id.get(tenant.property_id)
+    if prop is None or not prop.landlord_account_id:
+        return False
+
+    return prop.landlord_account_id == actor.landlord_account_id
